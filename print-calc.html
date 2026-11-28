@@ -1,0 +1,15 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet"><title>حاسبة تسعير الطباعة | Pixel Station</title><link rel="stylesheet" href="style.css"></head><body>
+<header><a class="brand" href="index.html">Pixel <b>Station</b></a><nav><a href="index.html#tools">كل الأدوات</a><a href="#contact">تواصل</a></nav></header>
+<main><section class="tool"><h2>حاسبة تسعير الطباعة</h2><p class="sub">للمكتبات ومراكز الطباعة. أدخل الأرقام واعرف سعر الطلب وربحك.</p>
+<div class="card"><div class="grid2">
+<div><label for="pg">عدد الصفحات</label><input id="pg" type="number" value="100" min="0"></div><div><label for="cp">عدد النسخ</label><input id="cp" type="number" value="1" min="1"></div>
+<div><label for="pr">سعر الصفحة للعميل (ج)</label><input id="pr" type="number" value="1" step="0.25"></div><div><label for="cs">تكلفتك للصفحة (ورق + حبر) (ج)</label><input id="cs" type="number" value="0.4" step="0.05"></div>
+<div><label for="bd">تغليف/تدبيس للنسخة (ج)</label><input id="bd" type="number" value="0" step="0.5"></div><div><label for="bc">تكلفتك للتغليف (ج)</label><input id="bc" type="number" value="0" step="0.5"></div>
+<div><label for="ds">خصم %</label><input id="ds" type="number" value="0" min="0" max="100"></div><div><label for="dp">عربون (ج)</label><input id="dp" type="number" value="0"></div></div></div>
+<div class="price" id="out"></div>
+</section></main><footer>بتشتغل جوه متصفحك. ملفاتك مش بتتحمّل على أي سيرفر. · <a href="index.html">الرئيسية</a></footer><script src="common.js"></script><script>
+const $=id=>document.getElementById(id),v=id=>+$(id).value||0;
+function calc(){const n=v("pg")*v("cp"),gross=n*v("pr")+v("cp")*v("bd"),total=gross*(1-v("ds")/100),cost=n*v("cs")+v("cp")*v("bc"),profit=total-cost,f=x=>x.toLocaleString("ar-EG",{maximumFractionDigits:2});
+$("out").innerHTML=`<div><h3>إجمالي الطلب</h3><strong>${f(total)} ج</strong><p>${f(n)} صفحة</p></div><div><h3>صافي ربحك</h3><strong>${f(profit)} ج</strong><p>التكلفة ${f(cost)} ج</p></div><div><h3>المتبقي بعد العربون</h3><strong>${f(Math.max(total-v("dp"),0))} ج</strong><p>العربون ${f(v("dp"))} ج</p></div>`}
+document.querySelectorAll("input").forEach(i=>i.oninput=calc);calc();
+</script></body></html>
