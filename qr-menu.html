@@ -1,0 +1,17 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet"><title>صانع منيو QR للمطاعم والكافيهات | Pixel Station</title><link rel="stylesheet" href="style.css"></head><body>
+<header><a class="brand" href="index.html">Pixel <b>Station</b></a><nav><a href="index.html#tools">كل الأدوات</a><a href="index.html#contact">تواصل</a></nav></header>
+<main><section class="tool"><h2>صانع منيو QR للمطاعم والكافيهات</h2><p class="sub">اكتب المنيو، هيطلع لك لينك ومعاه كود QR تطبعه وتحطه على الترابيزة. المنيو بيتحفظ جوه اللينك نفسه، مفيش سيرفر.</p>
+<style>.qrbox{display:flex;gap:1.4rem;flex-wrap:wrap;align-items:flex-start}#card{background:#fff;color:#111;padding:24px;border-radius:.6rem;text-align:center;min-width:260px}#card h3{font-size:20px;margin-bottom:8px}#card svg{width:220px;height:220px}#link{word-break:break-all;font-size:var(--t-s);color:var(--muted);direction:ltr;text-align:left}
+@media print{body *{visibility:hidden}#card,#card *{visibility:visible}#card{position:absolute;inset:0;border-radius:0}}</style>
+<div class="qrbox"><div class="card" style="margin:0;flex:1;min-width:280px"><label for="nm">اسم المكان</label><input id="nm"><label for="items">المنيو (سطر لكل صنف: الاسم | السعر ، وللقسم اكتب سطر بعلامة #)</label>
+<textarea id="items" rows="9" placeholder="# مشروبات&#10;قهوة | 40&#10;شاي | 20&#10;# حلويات&#10;كيك | 60"></textarea><label for="ph">رقم أو لينك للتواصل (اختياري)</label><input id="ph" dir="ltr">
+<button class="btn" id="go" style="margin-top:1rem">اعمل QR</button><div class="msg" id="msg"></div></div>
+<div><div id="card"><h3 id="ct">امسح لتشوف المنيو</h3><div id="qr"></div></div><p id="link"></p><button class="btn sec" id="pr" style="margin-top:1rem">اطبع الكارت</button> <a class="btn sec" id="open" target="_blank" rel="noopener" href="#">افتح المنيو</a></div></div>
+</section></main><footer>بتشتغل جوه متصفحك. بياناتك مش بتتحمّل على أي سيرفر. · <a href="index.html">الرئيسية</a></footer><script src="common.js"></script><script src="qr.js"></script><script>
+const $=id=>document.getElementById(id);
+$("go").onclick=()=>{const nm=$("nm").value.trim(),it=$("items").value.trim();if(!it)return $("msg").textContent="اكتب المنيو الأول";
+const data={n:nm,i:it,p:$("ph").value.trim()};const h=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+const base=location.href.replace(/[^\/]*$/,"")+"menu.html#"+h;
+try{const q=qrcode(0,"L");q.addData(base);q.make();$("qr").innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});$("ct").textContent=nm||"امسح لتشوف المنيو";$("link").textContent=base;$("open").href=base;$("msg").textContent=base.length>1800?"المنيو طويل، ممكن الكود يبقى مزدحم. قلل عدد الأصناف لو الكاميرا مش بتقراه.":"تم ✅ جرّب تمسحه بموبايلك قبل الطباعة."}catch(e){$("msg").textContent="المنيو طويل أوي على كود QR. قلل الأصناف."}};
+$("pr").onclick=()=>print();
+</script></body></html>
