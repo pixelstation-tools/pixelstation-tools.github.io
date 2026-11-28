@@ -1,0 +1,22 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet"><title>منشئ السيرة الذاتية | Pixel Station</title><link rel="stylesheet" href="style.css"></head><body>
+<header><a class="brand" href="index.html">Pixel <b>Station</b></a><nav><a href="index.html#tools">كل الأدوات</a><a href="#contact">تواصل</a></nav></header>
+<main><section class="tool"><h2>منشئ السيرة الذاتية</h2><p class="sub">املا البيانات واحفظ PDF من زر الطباعة. التنسيق بسيط بعمود واحد عشان أنظمة الـ ATS تقراه صح. اتجاه الصفحة بيتغيّر مع اللغة.</p>
+<style>.cv-wrap{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}@media(max-width:900px){.cv-wrap{grid-template-columns:1fr}}
+#cv{background:#fff;color:#111;padding:28px 32px;border-radius:.5rem;font-size:14px;line-height:1.6;min-height:560px}#cv h1{font-size:26px;max-width:none;letter-spacing:0;line-height:1.2}#cv h3{font-size:14px;border-bottom:2px solid #111;margin:16px 0 6px;padding-bottom:2px}#cv p,#cv li{font-size:14px}#cv .c{color:#444}#cv ul{padding-inline-start:1.2rem;margin:0}
+@media print{body *{visibility:hidden}#cv,#cv *{visibility:visible}#cv{position:absolute;inset:0;border-radius:0}}</style>
+<div class="cv-wrap"><div class="card" style="margin:0"><label for="lang">لغة السيرة</label><select id="lang"><option value="ar">عربي</option><option value="en">English</option></select>
+<label for="name">الاسم</label><input id="name"><div class="grid2"><div><label for="ph">الموبايل</label><input id="ph"></div><div><label for="em">الإيميل</label><input id="em" type="email"></div></div>
+<label for="city">المدينة</label><input id="city"><label for="sum">نبذة (سطرين)</label><textarea id="sum" rows="3"></textarea>
+<label for="exp">الخبرات / المشاريع (سطر لكل نقطة: المسمى | الجهة | الفترة | التفاصيل)</label><textarea id="exp" rows="5"></textarea>
+<label for="edu">التعليم (سطر لكل مؤهل)</label><textarea id="edu" rows="3"></textarea><label for="sk">المهارات (مفصولة بفاصلة)</label><textarea id="sk" rows="2"></textarea>
+<button class="btn" id="pr" style="margin-top:1rem">احفظ PDF / اطبع</button></div><div id="cv"></div></div>
+</section></main><footer>بتشتغل جوه متصفحك. ملفاتك مش بتتحمّل على أي سيرفر. · <a href="index.html">الرئيسية</a></footer><script src="common.js"></script><script>
+const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const T={ar:{s:"نبذة",e:"الخبرات والمشاريع",d:"التعليم",k:"المهارات"},en:{s:"Summary",e:"Experience & Projects",d:"Education",k:"Skills"}};
+function r(){const l=$("lang").value,t=T[l],cv=$("cv");cv.dir=l=="ar"?"rtl":"ltr";const lines=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
+const ex=lines("exp").map(x=>{const p=x.split("|").map(y=>esc(y.trim()));return "<li><b>"+(p[0]||"")+"</b>"+(p[1]?" - "+p[1]:"")+(p[2]?" ("+p[2]+")":"")+(p[3]?"<br>"+p[3]:"")+"</li>"}).join("");
+const ed=lines("edu").map(x=>"<li>"+esc(x)+"</li>").join("");const sk=$("sk").value.split(/[,،]/).map(x=>x.trim()).filter(Boolean).join(" • ");
+const c=[$("ph").value,$("em").value,$("city").value].filter(Boolean).map(esc).join(" | ");
+cv.innerHTML="<h1>"+(esc($("name").value)||(l=="ar"?"اسمك هنا":"Your Name"))+"</h1><p class=c>"+c+"</p>"+($("sum").value?"<h3>"+t.s+"</h3><p>"+esc($("sum").value)+"</p>":"")+(ex?"<h3>"+t.e+"</h3><ul>"+ex+"</ul>":"")+(ed?"<h3>"+t.d+"</h3><ul>"+ed+"</ul>":"")+(sk?"<h3>"+t.k+"</h3><p>"+esc(sk)+"</p>":"")}
+document.querySelectorAll(".cv-wrap input,.cv-wrap textarea,.cv-wrap select").forEach(i=>i.oninput=r);r();$("pr").onclick=()=>print();
+</script></body></html>
