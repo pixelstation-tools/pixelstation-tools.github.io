@@ -1,0 +1,18 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet"><title>تجهيز الصور للطباعة | Pixel Station</title><link rel="stylesheet" href="style.css"></head><body>
+<header><a class="brand" href="index.html">Pixel <b>Station</b></a><nav><a href="index.html#tools">كل الأدوات</a><a href="#contact">تواصل</a></nav></header>
+<main><section class="tool"><h2>تجهيز الصور للطباعة</h2><p class="sub">ارفع صورة، اختار المقاس، وهتطلع لك ورقة A4 فيها الصورة متكررة جاهزة للطباعة.</p>
+<div class="card"><label for="f">الصورة</label><input id="f" type="file" accept="image/*">
+<div class="grid2"><div><label for="sz">المقاس</label><select id="sz"><option value="40,60">شخصية 4×6 سم</option><option value="30,40">شخصية 3×4 سم</option><option value="35,45">جواز 3.5×4.5 سم</option><option value="51,51">2×2 بوصة (فيزا)</option><option value="102,152">صورة 4×6 بوصة</option></select></div>
+<div><label for="gap">مسافة بين الصور (مم)</label><input id="gap" type="number" value="3" min="0" max="20"></div></div>
+<p class="note" id="info"></p><button class="btn" id="go" style="margin-top:1rem">اعمل PDF</button><div class="msg" id="msg"></div></div>
+<canvas id="pv" style="max-width:100%;border:1px solid var(--line);border-radius:.5rem;background:#fff"></canvas>
+</section></main><footer>بتشتغل جوه متصفحك. ملفاتك مش بتتحمّل على أي سيرفر. · <a href="index.html">الرئيسية</a></footer><script src="common.js"></script><script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script>
+const $=id=>document.getElementById(id);let img=null;const A4=[210,297],M=8;
+function layout(){const [w,h]=$("sz").value.split(",").map(Number),g=+$("gap").value;let cols=Math.floor((A4[0]-2*M+g)/(w+g)),rows=Math.floor((A4[1]-2*M+g)/(h+g));return {w,h,g,cols,rows}}
+function draw(){const L=layout();$("info").textContent="هيدخل "+L.cols*L.rows+" صورة في الورقة";const s=2.2,c=$("pv");c.width=A4[0]*s;c.height=A4[1]*s;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);if(!img)return;
+const tw=L.cols*L.w+(L.cols-1)*L.g,th=L.rows*L.h+(L.rows-1)*L.g,ox=(A4[0]-tw)/2,oy=(A4[1]-th)/2;
+for(let r=0;r<L.rows;r++)for(let q=0;q<L.cols;q++)cover(x,(ox+q*(L.w+L.g))*s,(oy+r*(L.h+L.g))*s,L.w*s,L.h*s)}
+function cover(x,dx,dy,dw,dh){const k=Math.max(dw/img.width,dh/img.height),sw=dw/k,sh=dh/k;x.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,dx,dy,dw,dh)}
+$("f").onchange=async e=>{const f=e.target.files[0];if(!f)return;img=await createImageBitmap(f);draw()};$("sz").onchange=draw;$("gap").oninput=draw;draw();
+$("go").onclick=async()=>{if(!img)return $("msg").textContent="ارفع صورة الأول";const c=$("pv");const png=c.toDataURL("image/jpeg",.95);const {PDFDocument}=PDFLib;const d=await PDFDocument.create();const p=d.addPage([595.28,841.89]);const im=await d.embedJpg(png);p.drawImage(im,{x:0,y:0,width:595.28,height:841.89});download(await d.save(),"photos-a4.pdf","application/pdf");$("msg").textContent="تم ✅ اطبعه على A4 بدون تصغير (100%)"};
+</script></body></html>
