@@ -1,0 +1,18 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet"><title>الرقم بالحروف (جنيه مصري) | Pixel Station</title><link rel="stylesheet" href="style.css"></head><body>
+<header><a class="brand" href="index.html">Pixel <b>Station</b></a><nav><a href="index.html#tools">كل الأدوات</a><a href="#contact">تواصل</a></nav></header>
+<main><section class="tool"><h2>الرقم بالحروف (جنيه مصري)</h2><p class="sub">اكتب مبلغ واحصل عليه بالحروف العربي، للشيكات والإيصالات والعقود.</p>
+<div class="card"><label for="n">المبلغ</label><input id="n" inputmode="decimal" placeholder="مثال: 1250.50"><label for="cu">العملة</label><select id="cu"><option value="egp">جنيه مصري</option><option value="none">رقم فقط (بدون عملة)</option></select>
+<p id="o" style="margin:1.2rem 0;font-size:1.4rem;font-weight:800;color:#ffd400" aria-live="polite"></p><button class="btn" id="cp" type="button">نسخ النص</button></div>
+</section></main><footer>بتشتغل جوه متصفحك. ملفاتك مش بتتحمّل على أي سيرفر. · <a href="index.html">الرئيسية</a></footer><script src="common.js"></script><script>
+const $=i=>document.getElementById(i);
+const U=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"];
+const TN=["","","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"],HN=["","مائة","مئتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"];
+function b1000(n){const p=[],h=Math.floor(n/100),r=n%100;if(h)p.push(HN[h]);if(r){if(r<20)p.push(U[r]);else{const o=r%10,t=Math.floor(r/10);p.push((o?U[o]+" و":"")+TN[t])}}return p.join(" و")}
+function words(n){if(n==0)return"صفر";const G=[[1e9,"مليار","ملياران","مليارات"],[1e6,"مليون","مليونان","ملايين"],[1e3,"ألف","ألفان","آلاف"]],p=[];for(const[v,s,d,m]of G){const q=Math.floor(n/v);n%=v;if(!q)continue;p.push(q==1?s:q==2?d:q<=10?b1000(q)+" "+m:b1000(q)+" "+s)}if(n)p.push(b1000(n));return p.join(" و")}
+function unit(n,a,b,c){return n==1?a:n==2?b:n<=10?"":""}
+function money(v){const s=v.replace(/[^\d.]/g,"");if(!s)return"";const[i,f=""]=s.split("."),g=BigInt(i||"0");if(g>999999999999n)return"الرقم كبير جداً";const gi=Number(g),pi=Math.round(+("0."+(f||"0"))*100);let o=[];
+if(gi||!pi){o.push(gi==1?"جنيه واحد":gi==2?"جنيهان":words(gi)+(gi%100==0?" جنيه":gi%100>=3&&gi%100<=10?" جنيهات":" جنيهاً"))}
+if(pi){o.push(pi==1?"قرش واحد":pi==2?"قرشان":words(pi)+(pi<=10?" قروش":" قرشاً"))}return o.join(" و").replace(/مئتان جنيه/,"مئتا جنيه").replace(/ألفان جنيه/,"ألفا جنيه")+" فقط لا غير"}
+function r(){const v=$("n").value;$("o").textContent=$("cu").value=="egp"?money(v):(v.replace(/[^\d]/g,"")?words(+v.replace(/[^\d]/g,"")):"")}
+$("n").oninput=$("cu").onchange=r;$("cp").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($("o").textContent);
+</script></body></html>
