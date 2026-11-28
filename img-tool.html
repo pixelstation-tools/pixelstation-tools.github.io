@@ -1,0 +1,15 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet"><title>ضغط وتصغير الصور | Pixel Station</title><link rel="stylesheet" href="style.css"></head><body>
+<header><a class="brand" href="index.html">Pixel <b>Station</b></a><nav><a href="index.html#tools">كل الأدوات</a><a href="#contact">تواصل</a></nav></header>
+<main><section class="tool"><h2>ضغط وتصغير الصور</h2><p class="sub">صغّر حجم الصورة أو أبعادها قبل ما ترفعها أو تبعتها. الصورة بتتعالج في جهازك ومش بتترفع.</p>
+<div class="card"><label for="f">اختار صورة</label><input id="f" type="file" accept="image/*">
+<div class="grid2"><div><label for="w">أقصى عرض (بكسل)</label><input id="w" type="number" value="1200" min="50"></div><div><label for="q">الجودة <span id="qv">80</span>%</label><input id="q" type="range" min="10" max="100" value="80"></div></div>
+<label for="fm">الصيغة</label><select id="fm"><option value="image/jpeg">JPG (أصغر حجم)</option><option value="image/webp">WebP</option><option value="image/png">PNG (بدون فقد)</option></select>
+<p id="st" class="sub" style="margin:1rem 0 0" aria-live="polite"></p><canvas id="cv" style="max-width:100%;margin-top:1rem;border-radius:.5rem;background:#222"></canvas><br><a class="btn" id="dl" style="margin-top:1rem;display:none">تحميل الصورة</a></div>
+</section></main><footer>بتشتغل جوه متصفحك. ملفاتك مش بتتحمّل على أي سيرفر. · <a href="index.html">الرئيسية</a></footer><script src="common.js"></script><script>
+const $=i=>document.getElementById(i);let img=null,nm="image";
+function kb(n){return n>1048576?(n/1048576).toFixed(2)+" MB":Math.round(n/1024)+" KB"}
+function go(){if(!img)return;const mw=+$("w").value||img.width,s=Math.min(1,mw/img.width),c=$("cv");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext("2d");if($("fm").value=="image/jpeg"){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height)}x.drawImage(img,0,0,c.width,c.height);
+c.toBlob(b=>{const ext={"image/jpeg":"jpg","image/webp":"webp","image/png":"png"}[$("fm").value];$("st").textContent="الأصلي: "+kb(img.size)+" ("+img.width+"x"+img.height+") ← الجديد: "+kb(b.size)+" ("+c.width+"x"+c.height+")";const d=$("dl");d.style.display="inline-block";d.href=URL.createObjectURL(b);d.download=nm+"-small."+ext},$("fm").value,$("q").value/100)}
+$("f").onchange=e=>{const f=e.target.files[0];if(!f)return;nm=f.name.replace(/\.[^.]+$/,"");const i=new Image();i.onload=()=>{i.size=f.size;img=i;go()};i.src=URL.createObjectURL(f)};
+["w","q","fm"].forEach(i=>$(i).oninput=()=>{$("qv").textContent=$("q").value;go()});
+</script></body></html>
