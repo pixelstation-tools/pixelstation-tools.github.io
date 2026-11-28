@@ -1,0 +1,8 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet"><title>المنيو</title><link rel="stylesheet" href="style.css"><style>main{max-width:640px;margin:auto;padding:2rem 1rem}h1{font-size:2.2rem;max-width:none;line-height:1.2;margin-bottom:1rem}h2{font-size:var(--t-h);color:var(--accent);margin:1.6rem 0 .4rem}.it{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding:.6rem 0}.it b{color:var(--accent)}</style></head><body><main id="m"></main><footer>منيو أُنشئ بواسطة <a href="qr-menu.html">Pixel Station</a></footer>
+<script>
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+try{const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))));let h="<h1>"+esc(d.n||"المنيو")+"</h1>";
+d.i.split("\n").forEach(l=>{l=l.trim();if(!l)return;if(l[0]=="#")h+="<h2>"+esc(l.replace(/^#+\s*/,""))+"</h2>";else{const[a,b]=l.split("|");h+='<div class="it"><span>'+esc(a.trim())+"</span>"+(b?"<b>"+esc(b.trim())+"</b>":"")+"</div>"}});
+if(d.p){const t=d.p.trim();h+='<p style="margin-top:1.6rem">للطلب: '+(/^https?:\/\//.test(t)?'<a href="'+esc(t)+'">'+esc(t)+"</a>":'<a href="tel:'+esc(t.replace(/[^\d+]/g,""))+'">'+esc(t)+"</a>")+"</p>"}
+document.getElementById("m").innerHTML=h}catch(e){document.getElementById("m").textContent="لينك المنيو مش صحيح."}
+</script></body></html>
