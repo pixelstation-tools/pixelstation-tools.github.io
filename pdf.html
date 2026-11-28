@@ -1,0 +1,28 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet"><title>أدوات PDF | Pixel Station</title><link rel="stylesheet" href="style.css"></head><body>
+<header><a class="brand" href="index.html">Pixel <b>Station</b></a><nav><a href="index.html#tools">كل الأدوات</a><a href="#contact">تواصل</a></nav></header>
+<main><section class="tool"><h2>أدوات PDF</h2><p class="sub">اختار الأداة وارفع الملفات. كله بيتعمل على جهازك.</p>
+<div class="tabs" id="tabs"><label><input type="radio" name="m" value="merge" checked>دمج</label><label><input type="radio" name="m" value="extract">استخراج صفحات</label><label><input type="radio" name="m" value="delete">حذف صفحات</label><label><input type="radio" name="m" value="split">تقسيم لملفات</label><label><input type="radio" name="m" value="number">ترقيم</label><label><input type="radio" name="m" value="mark">علامة مائية</label></div>
+<div class="card"><label for="f">ملفات PDF</label><input id="f" type="file" accept="application/pdf" multiple><ul class="files" id="list"></ul>
+<div id="o-range"><label for="rng">أرقام الصفحات (مثال: 1-3, 5, 8-10)</label><input id="rng" placeholder="1-3, 5"></div>
+<div id="o-mark"><label for="txt">نص العلامة المائية (حروف إنجليزي)</label><input id="txt" value="CONFIDENTIAL"></div>
+<button class="btn" id="go" style="margin-top:1.2rem">نفّذ ونزّل</button><div class="msg" id="msg"></div></div>
+<p class="note">التقسيم بينزّل كل صفحة في ملف مستقل. الدمج بيرتّب الملفات زي ما اخترتها.</p>
+</section></main><footer>بتشتغل جوه متصفحك. ملفاتك مش بتتحمّل على أي سيرفر. · <a href="index.html">الرئيسية</a></footer><script src="common.js"></script><script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script>
+const {PDFDocument,rgb,StandardFonts,degrees}=PDFLib;
+const $=id=>document.getElementById(id),msg=t=>$("msg").textContent=t;
+const mode=()=>document.querySelector("input[name=m]:checked").value;
+function ui(){const m=mode();$("o-range").style.display=["extract","delete"].includes(m)?"block":"none";$("o-mark").style.display=m=="mark"?"block":"none";$("f").multiple=m=="merge"}
+document.getElementById("tabs").addEventListener("change",ui);ui();
+$("f").onchange=()=>{$("list").innerHTML="";[...$("f").files].forEach(f=>{const l=document.createElement("li");l.textContent=f.name+" ("+Math.round(f.size/1024)+" KB)";$("list").append(l)})};
+$("go").onclick=async()=>{try{
+const fs=[...$("f").files];if(!fs.length)return msg("اختار ملف الأول");msg("جاري التنفيذ...");const m=mode();
+if(m=="merge"){const out=await PDFDocument.create();for(const f of fs){const d=await PDFDocument.load(await readBuf(f));(await out.copyPages(d,d.getPageIndices())).forEach(p=>out.addPage(p))}download(await out.save(),"merged.pdf","application/pdf");return msg("تم الدمج ✅")}
+const d=await PDFDocument.load(await readBuf(fs[0]));const n=d.getPageCount();
+if(m=="extract"||m=="delete"){let idx=parseRanges($("rng").value,n);if(m=="delete"){const s=new Set(idx);idx=d.getPageIndices().filter(i=>!s.has(i))}if(!idx.length)return msg("مفيش صفحات متبقية");const out=await PDFDocument.create();(await out.copyPages(d,idx)).forEach(p=>out.addPage(p));download(await out.save(),m+".pdf","application/pdf");return msg("تم ✅")}
+if(m=="split"){for(let i=0;i<n;i++){const out=await PDFDocument.create();out.addPage((await out.copyPages(d,[i]))[0]);download(await out.save(),"page-"+(i+1)+".pdf","application/pdf");await new Promise(r=>setTimeout(r,350))}return msg("نزلت "+n+" ملف ✅ (المتصفح ممكن يسألك تسمح بتحميلات متعددة)")}
+const font=await d.embedFont(StandardFonts.Helvetica);
+d.getPages().forEach((p,i)=>{const {width:w,height:h}=p.getSize();
+if(m=="number")p.drawText(String(i+1)+" / "+n,{x:w/2-20,y:20,size:11,font,color:rgb(.2,.2,.2)});
+else{const t=$("txt").value||"DRAFT",s=Math.min(w/(t.length*.62),90);p.drawText(t,{x:w*.12,y:h*.3,size:s,font,color:rgb(.6,.6,.6),opacity:.3,rotate:degrees(40)})}});
+download(await d.save(),m+".pdf","application/pdf");msg("تم ✅")}catch(e){msg("خطأ: "+e.message)}};
+</script></body></html>
